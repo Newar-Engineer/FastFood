@@ -115,14 +115,14 @@ const fallbackImages = {
 };
 
 const verifiedDishPhotos = {
-  "Hyderabadi Dum Biryani": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/900px-Hyderabadi_Chicken_Biryani.jpg",
-  "Butter Chicken": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg/900px-Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg",
-  "Chicken Tikka Masala": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Chicken_tikka_masala_%28cropped%29.jpg/900px-Chicken_tikka_masala_%28cropped%29.jpg",
-  "Tandoori Chicken": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/A_piece_of_a_tandoori_chicken.JPG/900px-A_piece_of_a_tandoori_chicken.JPG",
-  "Chicken Tikka": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Chicken_Tikka%2C_Delhi_style_%2814023948639%29.jpg/900px-Chicken_Tikka%2C_Delhi_style_%2814023948639%29.jpg",
-  "Chicken 65": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Chicken_65_-_ready_2.JPG/900px-Chicken_65_-_ready_2.JPG",
-  "Steam Momo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/900px-Momo_nepal.jpg",
-  "Samosa": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Vegetable_Samosa.jpg/900px-Vegetable_Samosa.jpg"
+  "Hyderabadi Dum Biryani": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/250px-Hyderabadi_Chicken_Biryani.jpg",
+  "Butter Chicken": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg/250px-Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg",
+  "Chicken Tikka Masala": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Chicken_tikka_masala_%28cropped%29.jpg/250px-Chicken_tikka_masala_%28cropped%29.jpg",
+  "Tandoori Chicken": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/A_piece_of_a_tandoori_chicken.JPG/250px-A_piece_of_a_tandoori_chicken.JPG",
+  "Chicken Tikka": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Chicken_Tikka%2C_Delhi_style_%2814023948639%29.jpg/250px-Chicken_Tikka%2C_Delhi_style_%2814023948639%29.jpg",
+  "Chicken 65": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Chicken_65_-_ready_2.JPG/250px-Chicken_65_-_ready_2.JPG",
+  "Steam Momo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/250px-Momo_nepal.jpg",
+  "Samosa": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Vegetable_Samosa.jpg/250px-Vegetable_Samosa.jpg"
 };
 
 function unsplash(id) {
@@ -374,13 +374,138 @@ const pageParams = new URLSearchParams(window.location.search);
 if (pageParams.get("q")) state.search = pageParams.get("q").trim();
 if (pageParams.get("category")) state.selectedCategory = pageParams.get("category");
 
-function photoForDish(category, index) {
-  const pool = categoryPhotoPools[category] || [fallbackImages.default];
-  return pool[index % pool.length];
+function photoForDish(name, placeholder) {
+  return verifiedDishPhotos[name] || placeholder;
 }
 
 function escapeSvgText(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function dishVisualType(name, category) {
+  if (/Momo|Yomari/i.test(name)) return "momo";
+  if (/Biryani|Pulao|Rice|Thali|Dal Bhat/i.test(name)) return "rice";
+  if (/Curry|Masala|Korma|Gobi|Chana|Rajma|Palak|Tama|Soup/i.test(name)) return "curry";
+  if (/Tandoori|Tikka|Sekuwa|Wings|Lollipop|65|Choila|Kachila|Taas|Sukuti/i.test(name)) return "grill";
+  if (/Pizza/i.test(name)) return "pizza";
+  if (/Burger|Sandwich|Roll|Fries|Spring|Pani Puri|Samosa|Chop|Chatpate|Sadeko|Corn/i.test(name)) return "snack";
+  if (/Naan|Roti|Paratha|Kulcha|Chapati|Puri|Bread/i.test(name) || category === "Breads") return "bread";
+  if (/Lassi|Tea|Coffee|Shake|Soda|Falooda/i.test(name)) return "drink";
+  if (/Jamun|Kheer|Ice Cream|Dhau|Rasmalai|Brownie/i.test(name)) return "dessert";
+  if (/Noodles|Chowmein|Manchurian|Pasta|Chips|Sizzler|Salad/i.test(name)) return "noodles";
+  return "plate";
+}
+
+function dishSvgFood(type, base, accent, light) {
+  const sauce = "#f77f00";
+  const cream = "#fff8dc";
+  const green = "#48a868";
+  const dark = "#3b1f16";
+  const red = "#e63946";
+  const yellow = "#ffd166";
+  const plate = `<ellipse cx="660" cy="385" rx="170" ry="68" fill="${cream}" opacity=".98"/><ellipse cx="660" cy="385" rx="122" ry="44" fill="${light}" opacity=".72"/>`;
+
+  if (type === "momo") {
+    return `${plate}
+      <g fill="#f9efe1" stroke="${dark}" stroke-width="5" stroke-linejoin="round">
+        <path d="M560 375 C560 328 615 310 642 348 C668 312 728 330 728 376 C728 426 560 426 560 375Z"/>
+        <path d="M602 320 C590 360 596 392 625 416"/>
+        <path d="M648 318 C636 360 642 392 670 416"/>
+        <path d="M694 326 C682 360 684 392 708 414"/>
+      </g>
+      <circle cx="754" cy="353" r="36" fill="${red}"/>
+      <circle cx="754" cy="353" r="18" fill="${sauce}"/>`;
+  }
+
+  if (type === "rice") {
+    return `${plate}
+      <g fill="${yellow}">
+        <ellipse cx="590" cy="360" rx="56" ry="18" transform="rotate(-12 590 360)"/>
+        <ellipse cx="650" cy="352" rx="68" ry="22" transform="rotate(8 650 352)"/>
+        <ellipse cx="710" cy="378" rx="62" ry="20" transform="rotate(-7 710 378)"/>
+        <ellipse cx="640" cy="402" rx="94" ry="24"/>
+      </g>
+      <g fill="${sauce}">
+        <circle cx="607" cy="348" r="13"/><circle cx="696" cy="357" r="16"/><circle cx="665" cy="397" r="12"/>
+      </g>
+      <g fill="${green}">
+        <ellipse cx="630" cy="330" rx="24" ry="8" transform="rotate(-25 630 330)"/>
+        <ellipse cx="724" cy="398" rx="28" ry="9" transform="rotate(18 724 398)"/>
+      </g>`;
+  }
+
+  if (type === "curry") {
+    return `<ellipse cx="660" cy="410" rx="165" ry="58" fill="${dark}" opacity=".22"/>
+      <path d="M520 328 H800 L760 458 H560 Z" fill="${cream}"/>
+      <ellipse cx="660" cy="328" rx="140" ry="48" fill="${cream}"/>
+      <ellipse cx="660" cy="328" rx="110" ry="33" fill="${sauce}"/>
+      <circle cx="616" cy="324" r="18" fill="${red}"/><circle cx="676" cy="336" r="21" fill="${yellow}"/><circle cx="720" cy="318" r="14" fill="${green}"/>`;
+  }
+
+  if (type === "grill") {
+    return `${plate}
+      <g stroke="${dark}" stroke-width="11" stroke-linecap="round">
+        <path d="M555 420 L748 318"/><path d="M600 438 L790 338"/>
+      </g>
+      <g fill="${sauce}">
+        <rect x="585" y="338" width="76" height="38" rx="18" transform="rotate(-28 623 357)"/>
+        <rect x="656" y="306" width="78" height="38" rx="18" transform="rotate(-28 695 325)"/>
+        <rect x="630" y="392" width="82" height="38" rx="18" transform="rotate(-28 671 411)"/>
+        <rect x="705" y="356" width="78" height="38" rx="18" transform="rotate(-28 744 375)"/>
+      </g>`;
+  }
+
+  if (type === "pizza") {
+    return `<circle cx="660" cy="375" r="130" fill="#f4b942"/><circle cx="660" cy="375" r="104" fill="${red}"/>
+      <path d="M660 375 L778 322 A130 130 0 0 1 790 413 Z" fill="${yellow}"/>
+      <g fill="${cream}"><circle cx="610" cy="342" r="16"/><circle cx="704" cy="376" r="18"/><circle cx="650" cy="430" r="15"/></g>
+      <g fill="${green}"><circle cx="696" cy="318" r="10"/><circle cx="590" cy="400" r="10"/><circle cx="740" cy="430" r="9"/></g>`;
+  }
+
+  if (type === "snack") {
+    return `${plate}
+      <rect x="560" y="320" width="190" height="52" rx="26" fill="#d88a24"/>
+      <rect x="572" y="362" width="166" height="44" rx="12" fill="${yellow}"/>
+      <rect x="552" y="398" width="212" height="56" rx="28" fill="#bf5f25"/>
+      <path d="M760 318 L830 446 H690 Z" fill="${sauce}"/>
+      <path d="M760 344 L807 430 H713 Z" fill="${cream}" opacity=".76"/>`;
+  }
+
+  if (type === "bread") {
+    return `${plate}
+      <ellipse cx="610" cy="370" rx="95" ry="48" fill="#e7b86d" transform="rotate(-14 610 370)"/>
+      <ellipse cx="710" cy="390" rx="108" ry="48" fill="#f2c982" transform="rotate(13 710 390)"/>
+      <g fill="${dark}" opacity=".24"><circle cx="585" cy="355" r="8"/><circle cx="664" cy="388" r="7"/><circle cx="724" cy="373" r="8"/></g>`;
+  }
+
+  if (type === "drink") {
+    return `<path d="M590 280 H738 L710 478 H618 Z" fill="${cream}"/>
+      <path d="M608 330 H720 L702 458 H626 Z" fill="${accent}" opacity=".88"/>
+      <path d="M610 320 H718" stroke="${dark}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M704 284 L756 232" stroke="${light}" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="742" cy="230" r="20" fill="${yellow}"/>`;
+  }
+
+  if (type === "dessert") {
+    return `<ellipse cx="660" cy="452" rx="132" ry="36" fill="${dark}" opacity=".2"/>
+      <path d="M548 340 H772 L730 456 H590 Z" fill="${cream}"/>
+      <ellipse cx="660" cy="340" rx="112" ry="40" fill="#f6d58a"/>
+      <circle cx="620" cy="318" r="35" fill="#fff1d0"/><circle cx="675" cy="303" r="40" fill="#f6c1c7"/><circle cx="724" cy="322" r="32" fill="#d96b4d"/>
+      <circle cx="682" cy="260" r="11" fill="${red}"/>`;
+  }
+
+  if (type === "noodles") {
+    return `${plate}
+      <g fill="none" stroke="${yellow}" stroke-width="12" stroke-linecap="round">
+        <path d="M560 380 C610 320 662 435 720 355 C750 315 790 350 790 350"/>
+        <path d="M550 410 C620 355 655 448 725 392 C760 362 790 400 800 390"/>
+        <path d="M585 345 C642 375 683 325 742 362"/>
+      </g>
+      <g fill="${green}"><circle cx="600" cy="390" r="13"/><circle cx="706" cy="358" r="12"/></g>
+      <g fill="${red}"><circle cx="650" cy="410" r="12"/><circle cx="750" cy="390" r="10"/></g>`;
+  }
+
+  return `${plate}<circle cx="620" cy="360" r="42" fill="${sauce}"/><circle cx="700" cy="390" r="52" fill="${yellow}"/><circle cx="684" cy="330" r="24" fill="${green}"/>`;
 }
 
 function placeholderForDish(name, category, categoryIndex, index) {
@@ -393,16 +518,16 @@ function placeholderForDish(name, category, categoryIndex, index) {
   const [base, accent, light] = palettes[(categoryIndex + index) % palettes.length];
   const safeName = escapeSvgText(name);
   const safeCategory = escapeSvgText(category);
+  const visual = dishSvgFood(dishVisualType(name, category), base, accent, light);
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650">
       <rect width="900" height="650" fill="${base}"/>
       <path d="M0 460 C180 390 250 560 420 480 C620 388 690 310 900 370 L900 650 L0 650 Z" fill="${accent}"/>
-      <circle cx="675" cy="180" r="118" fill="${light}" opacity="0.94"/>
-      <circle cx="675" cy="180" r="78" fill="${base}" opacity="0.12"/>
+      <circle cx="705" cy="175" r="118" fill="${light}" opacity="0.2"/>
       <rect x="70" y="78" width="120" height="10" rx="5" fill="${light}"/>
       <text x="70" y="235" fill="#fffefa" font-family="Arial, sans-serif" font-size="58" font-weight="800">${safeName}</text>
       <text x="72" y="300" fill="${light}" font-family="Arial, sans-serif" font-size="28" font-weight="700">${safeCategory}</text>
-      <text x="72" y="356" fill="#fffefa" opacity="0.78" font-family="Arial, sans-serif" font-size="24">Fresh kitchen photo coming soon</text>
+      ${visual}
     </svg>
   `;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
@@ -417,7 +542,7 @@ const catalog = catalogSeed.flatMap(([category, names], categoryIndex) =>
     const veg = !nonVeg;
     const spicy = /Chilli|Tandoori|Schezwan|Sadeko|Taas|Sekuwa|Hot|Masala|Spicy|Jhol|C-Momo|Chatpate/i.test(name);
     const placeholder = placeholderForDish(name, category, categoryIndex, index);
-    const photo = photoForDish(category, index);
+    const photo = photoForDish(name, placeholder);
     const image = usedPhotoUrls.has(photo) ? placeholder : photo;
     usedPhotoUrls.add(image);
     return {
